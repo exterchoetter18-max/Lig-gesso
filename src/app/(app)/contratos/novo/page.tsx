@@ -15,7 +15,12 @@ export default async function NovoContratoPage({
 
   const quote = await prisma.quote.findUnique({
     where: { id: orcamento },
-    include: { client: true, items: true, contract: { select: { id: true } } },
+    include: {
+      client: true,
+      items: true,
+      payments: { orderBy: { order: "asc" } },
+      contract: { select: { id: true } },
+    },
   });
 
   if (!quote) notFound();
@@ -38,6 +43,8 @@ export default async function NovoContratoPage({
         submitLabel="Gerar contrato"
         client={quote.client}
         total={total}
+        quotePayments={quote.payments}
+        quoteId={quote.id}
         defaultValues={{
           workAddress: quote.client.address ?? "",
           deliveryTerm:

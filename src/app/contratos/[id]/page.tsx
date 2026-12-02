@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/format";
 import { currencyInWords } from "@/lib/extenso";
-import { quoteTotals } from "@/lib/quotes";
+import { quoteTotals, paymentMethodPhrase } from "@/lib/quotes";
 import { COMPANY } from "@/lib/company";
 import { QuoteSheet } from "@/components/quote-sheet";
 import { PrintButton } from "@/components/print-button";
@@ -191,10 +191,21 @@ export default async function ContratoPage({
             será pago o valor total de{" "}
             <strong>
               <u>{money(total)}</u>{" "}
-              {downPayment ? "parcelados na seguinte forma:" : "da seguinte forma:"}
+              {downPayment || quote.payments.length > 1
+                ? "parcelados na seguinte forma:"
+                : "da seguinte forma:"}
             </strong>
             <div className="mt-2 flex flex-col gap-1 pl-4 font-bold">
-              {downPayment ? (
+              {quote.payments.length > 0 ? (
+                quote.payments.map((p, i) => (
+                  <p key={p.id}>
+                    {String.fromCharCode(97 + i)}) {money(p.value)}{" "}
+                    {paymentMethodPhrase(p.method)}
+                    {p.detail && ` (${p.detail})`}
+                    {i === quote.payments.length - 1 ? "." : ";"}
+                  </p>
+                ))
+              ) : downPayment ? (
                 <>
                   <p>
                     a) Entrada de {money(downPayment)} {contract.paymentMethod} a ser

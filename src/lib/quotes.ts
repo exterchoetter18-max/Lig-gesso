@@ -9,6 +9,19 @@ export const PAYMENT_METHODS = [
   "Transferência",
 ];
 
+/** Como a forma aparece numa frase: "R$ 100,00 em dinheiro", "via Pix"... */
+export function paymentMethodPhrase(method: string) {
+  const phrases: Record<string, string> = {
+    Dinheiro: "em dinheiro",
+    Pix: "via Pix",
+    "Cartão de crédito": "no cartão de crédito",
+    "Cartão de débito": "no cartão de débito",
+    Boleto: "via boleto",
+    Transferência: "via transferência bancária",
+  };
+  return phrases[method] ?? method.toLowerCase();
+}
+
 export function quoteTotals(quote: {
   discount: number;
   discountType: DiscountType;

@@ -14,7 +14,11 @@ export default async function EditarContratoPage({
 
   const contract = await prisma.contract.findUnique({
     where: { id },
-    include: { quote: { include: { client: true, items: true } } },
+    include: {
+      quote: {
+        include: { client: true, items: true, payments: { orderBy: { order: "asc" } } },
+      },
+    },
   });
 
   if (!contract) notFound();
@@ -33,6 +37,8 @@ export default async function EditarContratoPage({
         submitLabel="Salvar alterações"
         client={contract.quote.client}
         total={total}
+        quotePayments={contract.quote.payments}
+        quoteId={contract.quote.id}
         defaultValues={{
           workAddress: contract.workAddress,
           deliveryTerm: contract.deliveryTerm,
