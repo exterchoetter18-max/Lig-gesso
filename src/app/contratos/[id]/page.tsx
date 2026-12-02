@@ -43,7 +43,13 @@ export default async function ContratoPage({
   const contract = await prisma.contract.findUnique({
     where: { id },
     include: {
-      quote: { include: { client: true, items: { orderBy: { order: "asc" } } } },
+      quote: {
+        include: {
+          client: true,
+          items: { orderBy: { order: "asc" } },
+          payments: { orderBy: { order: "asc" } },
+        },
+      },
     },
   });
 

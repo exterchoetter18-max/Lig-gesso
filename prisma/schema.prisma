@@ -150,6 +150,7 @@ model Quote {
   project   Project? @relation(fields: [projectId], references: [id])
 
   items    QuoteItem[]
+  payments QuotePayment[]
   contract Contract?
 }
 
@@ -174,6 +175,17 @@ model QuoteItem {
 
   quoteId String
   quote   Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
+
+model QuotePayment {
+  id     String  @id @default(cuid())
+  method String
+  value  Float
+  detail String?
+  order  Int     @default(0)
+
+  quoteId String
+  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
 }
 
 model Document {

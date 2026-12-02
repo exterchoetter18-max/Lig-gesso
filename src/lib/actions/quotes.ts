@@ -29,6 +29,18 @@ function parseQuoteFields(formData: FormData) {
     }))
     .filter((item) => item.description && item.value > 0);
 
+  const paymentMethods = formData.getAll("paymentMethod").map(String);
+  const paymentValues = formData.getAll("paymentValue").map(String);
+  const paymentDetails = formData.getAll("paymentDetail").map(String);
+
+  const payments = paymentMethods
+    .map((method, i) => ({
+      method: method.trim(),
+      value: Number(paymentValues[i]),
+      detail: (paymentDetails[i] ?? "").trim() || null,
+    }))
+    .filter((p) => p.method && p.value > 0);
+
   return {
     clientId,
     projectId,
@@ -38,11 +50,12 @@ function parseQuoteFields(formData: FormData) {
     discount,
     discountType,
     items,
+    payments,
   };
 }
 
 export async function createQuote(formData: FormData) {
-  const { items, ...fields } = parseQuoteFields(formData);
+  const { items, payments, ...fields } = parseQuoteFields(formData);
 
   if (!fields.clientId || items.length === 0) return;
 
@@ -52,6 +65,9 @@ export async function createQuote(formData: FormData) {
       items: {
         create: items.map((item, order) => ({ ...item, order })),
       },
+      payments: {
+        create: payments.map((payment, order) => ({ ...payment, order })),
+      },
     },
   });
 
@@ -60,18 +76,22 @@ export async function createQuote(formData: FormData) {
 }
 
 export async function updateQuote(id: string, formData: FormData) {
-  const { items, ...fields } = parseQuoteFields(formData);
+  const { items, payments, ...fields } = parseQuoteFields(formData);
 
   if (!fields.clientId || items.length === 0) return;
 
   await prisma.$transaction([
     prisma.quoteItem.deleteMany({ where: { quoteId: id } }),
+    prisma.quotePayment.deleteMany({ where: { quoteId: id } }),
     prisma.quote.update({
       where: { id },
       data: {
         ...fields,
         items: {
           create: items.map((item, order) => ({ ...item, order })),
+        },
+        payments: {
+          create: payments.map((payment, order) => ({ ...payment, order })),
         },
       },
     }),

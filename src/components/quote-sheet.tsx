@@ -1,4 +1,4 @@
-import type { Client, Quote, QuoteItem } from "@prisma/client";
+import type { Client, Quote, QuoteItem, QuotePayment } from "@prisma/client";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { quoteTotals } from "@/lib/quotes";
 import { COMPANY } from "@/lib/company";
@@ -8,7 +8,7 @@ import { Logo } from "@/components/logo";
 export function QuoteSheet({
   quote,
 }: {
-  quote: Quote & { client: Client; items: QuoteItem[] };
+  quote: Quote & { client: Client; items: QuoteItem[]; payments: QuotePayment[] };
 }) {
   const { subtotal, discount, total } = quoteTotals(quote);
 
@@ -65,7 +65,20 @@ export function QuoteSheet({
         <div className="mb-10 border-t border-brand-border pt-5 print:mb-2 print:pt-2 print:text-sm">
           <p className="mb-2 text-base font-semibold text-brand-text print:mb-1 print:text-sm">Forma de pagamento</p>
           <p className="text-base print:text-sm">{COMPANY.payment.responsible}</p>
-          <p className="text-base print:text-sm">{COMPANY.payment.methods}</p>
+          {quote.payments.length > 0 ? (
+            <ul className="my-1 flex flex-col gap-1 print:my-0.5 print:gap-0">
+              {quote.payments.map((p) => (
+                <li key={p.id} className="text-base leading-snug print:text-sm">
+                  <span className="font-semibold">{p.method}:</span> {formatCurrency(p.value)}
+                  {p.detail && (
+                    <span className="text-brand-text-muted"> ({p.detail})</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-base print:text-sm">{COMPANY.payment.methods}</p>
+          )}
           <p className="text-base print:text-sm">PIX: {COMPANY.payment.pix}</p>
           <p className="mt-2 text-sm text-brand-text-muted print:mt-1 print:text-xs">
             Dados da conta jurídica

@@ -14,7 +14,10 @@ export default async function EditarOrcamentoPage({
   const [quote, clients, projects] = await Promise.all([
     prisma.quote.findUnique({
       where: { id },
-      include: { items: { orderBy: { order: "asc" } } },
+      include: {
+        items: { orderBy: { order: "asc" } },
+        payments: { orderBy: { order: "asc" } },
+      },
     }),
     prisma.client.findMany({ orderBy: { name: "asc" } }),
     prisma.project.findMany({ orderBy: { title: "asc" }, include: { client: true } }),
@@ -43,6 +46,11 @@ export default async function EditarOrcamentoPage({
           discount: quote.discount,
           discountType: quote.discountType,
           items: quote.items.map((i) => ({ description: i.description, value: i.value })),
+          payments: quote.payments.map((p) => ({
+            method: p.method,
+            value: p.value,
+            detail: p.detail,
+          })),
         }}
       />
     </div>

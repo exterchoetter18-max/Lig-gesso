@@ -1,4 +1,5 @@
 import { QuoteItemRows } from "@/components/quote-item-rows";
+import { QuotePaymentRows } from "@/components/quote-payment-rows";
 import { Card, Input, Select, Textarea, Field, Button } from "@/components/ui";
 
 type ClientOption = { id: string; name: string };
@@ -24,6 +25,7 @@ export function QuoteForm({
     discount: number;
     discountType: "VALOR" | "PERCENTUAL";
     items: { description: string; value: number }[];
+    payments: { method: string; value: number; detail: string | null }[];
   };
 }) {
   return (
@@ -76,6 +78,10 @@ export function QuoteForm({
             </Select>
           </Field>
         </div>
+
+        <Field label="Forma de pagamento (opcional — divida entre dinheiro, Pix, cartão…)">
+          <QuotePaymentRows initialPayments={defaultValues?.payments} />
+        </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Validade (dias)">

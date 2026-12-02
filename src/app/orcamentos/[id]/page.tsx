@@ -16,6 +16,7 @@ export default async function OrcamentoPage({
     include: {
       client: true,
       items: { orderBy: { order: "asc" } },
+      payments: { orderBy: { order: "asc" } },
       contract: { select: { id: true } },
     },
   });

@@ -1,5 +1,14 @@
 import type { DiscountType } from "@prisma/client";
 
+export const PAYMENT_METHODS = [
+  "Dinheiro",
+  "Pix",
+  "Cartão de crédito",
+  "Cartão de débito",
+  "Boleto",
+  "Transferência",
+];
+
 export function quoteTotals(quote: {
   discount: number;
   discountType: DiscountType;
